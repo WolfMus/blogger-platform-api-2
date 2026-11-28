@@ -72,6 +72,7 @@ export class PlayerStatistic {
     const statistic = new PlayerStatistic();
     statistic.userId = dto.userId;
     statistic.sumScore = dto.sumScore;
+    statistic.avgScores = dto.avgScores;
     statistic.gamesCount = dto.gamesCount;
     statistic.winsCount = dto.winsCount;
     statistic.lossesCount = dto.lossesCount;

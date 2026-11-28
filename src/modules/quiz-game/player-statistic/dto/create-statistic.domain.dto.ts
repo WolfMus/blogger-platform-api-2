@@ -1,6 +1,7 @@
 export class CreatePlayerStatisticDomainDto {
   userId: string;
   sumScore: number;
+  avgScores: number;
   gamesCount: number;
   winsCount: number;
   lossesCount: number;

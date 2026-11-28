@@ -7,6 +7,7 @@ import {
 import { PlayerStatisticResponseDto } from '../dto/statistic-response.dto';
 import { GameQwRepository } from '../../infrastructure/game/game-query.repository';
 import { GamePlayerRoleEnum } from '../../types/player-role.enum';
+import { PlayerStatisticMapper } from '../dto/player-statistics.mapper';
 
 @Injectable()
 export class PlayerStatisticService {
@@ -24,14 +25,7 @@ export class PlayerStatisticService {
         extensions: [new Extension('User Statistic Not Found', 'userId')],
       });
     }
-    return {
-      sumScore: statistic.sumScore,
-      avgScores: statistic.avgScores,
-      gamesCount: statistic.gamesCount,
-      winsCount: statistic.winsCount,
-      lossesCount: statistic.lossesCount,
-      drawsCount: statistic.drawsCount,
-    };
+    return PlayerStatisticMapper.toViewModel(statistic);
   }
 
   async updateStatisticAfterGameFinished(gameId: string): Promise<void> {
@@ -67,6 +61,10 @@ export class PlayerStatisticService {
       secondPlayer.score,
       firstPlayer.score,
     );
+
+    console.log('Отладка статистики');
+    console.log('First player score: ', firstPlayer.score);
+    console.log('Second player score: ', secondPlayer.score);
 
     await this.playerStatisticRepo.incrementStats(
       firstPlayer.userId,

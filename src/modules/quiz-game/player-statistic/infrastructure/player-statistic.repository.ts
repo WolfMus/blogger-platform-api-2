@@ -29,7 +29,8 @@ export class PlayerStatisticRepository {
       .set({
         sumScore: () => `"sumScore" + ${score}`,
         gamesCount: () => '"gamesCount" + 1',
-        avgScores: () => '"sumScore" / "gamesCount"',
+        avgScores: () =>
+          `("sumScore" + ${score}):: numeric / ("gamesCount" + 1)`,
         winsCount:
           gameResult === 'win' ? () => '"winsCount" + 1' : () => '"winsCount"',
         lossesCount:
@@ -48,6 +49,7 @@ export class PlayerStatisticRepository {
       const playerStats = PlayerStatistic.createInstance({
         userId,
         sumScore: score,
+        avgScores: score,
         gamesCount: 1,
         winsCount: gameResult === 'win' ? 1 : 0,
         lossesCount: gameResult === 'loss' ? 1 : 0,
