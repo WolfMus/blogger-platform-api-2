@@ -24,6 +24,7 @@ import { QuizGamePaginationInput } from '../types/quiz-pagination.input';
 import { QuizGamePaginatedResponseDto } from '../dto/game/game-paginated-view.dto';
 import { PlayerStatisticService } from '../player-statistic/application/player-statistic.service';
 import { PlayerStatisticResponseDto } from '../player-statistic/dto/statistic-response.dto';
+import { TopUsersPaginationInput } from '../dto/users-top.pagination.input';
 
 @Controller('pair-game-quiz')
 export class PairQuizGameController {
@@ -47,6 +48,12 @@ export class PairQuizGameController {
     );
     return games;
   }
+
+  @Get('/users/top')
+  // GET TOP USERS WITH PAGINATION
+  async findUsersTop(
+    @Query() pagination: TopUsersPaginationInput,
+  ): Promise<void> {}
 
   @Get('/users/my-statistic')
   @UseGuards(JwtAuthGuard)
