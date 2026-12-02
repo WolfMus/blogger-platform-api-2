@@ -57,4 +57,16 @@ describe('Quiz', () => {
       .send(dto)
       .expect(HttpStatus.NO_CONTENT);
   });
+
+  it('Pagination testing', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/pair-game-quiz/users/top')
+      .query({
+        sort: ['avgScores desc', 'winsCount asc'],
+        pageNumber: 1,
+        pageSize: 10,
+      });
+    console.log('Status: ', response.status);
+    console.log('Body: ', JSON.stringify(response.body, null, 2));
+  });
 });

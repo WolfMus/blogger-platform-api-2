@@ -51,9 +51,10 @@ export class PairQuizGameController {
 
   @Get('/users/top')
   // GET TOP USERS WITH PAGINATION
-  async findUsersTop(
-    @Query() pagination: TopUsersPaginationInput,
-  ): Promise<void> {}
+  findUsersTop(@Query() pagination: TopUsersPaginationInput): any {
+    console.log('QUERY В КОНТРОЛЛЕРЕ:', pagination);
+    return pagination;
+  }
 
   @Get('/users/my-statistic')
   @UseGuards(JwtAuthGuard)
