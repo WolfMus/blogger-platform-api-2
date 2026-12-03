@@ -9,7 +9,7 @@ const ALLOWED_SORT_FIELD = [
   'gamesCount',
 ] as const;
 
-type SortParam = {
+export type SortParam = {
   field: (typeof ALLOWED_SORT_FIELD)[number];
   direction: SortDirection;
 };

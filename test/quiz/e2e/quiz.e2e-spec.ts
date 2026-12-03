@@ -1,4 +1,4 @@
-import { HttpStatus, INestApplication } from '@nestjs/common';
+import { HttpStatus, INestApplication, ValidationPipe } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Connection } from 'mongoose';
@@ -19,6 +19,12 @@ describe('Quiz', () => {
     const moduleFixture: TestingModule = await testingModuleBuilder.compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+      }),
+    );
     await app.init();
 
     // получаем подключение к базе данных
@@ -59,14 +65,18 @@ describe('Quiz', () => {
   });
 
   it('Pagination testing', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/pair-game-quiz/users/top')
-      .query({
-        sort: ['avgScores desc', 'winsCount asc'],
-        pageNumber: 1,
-        pageSize: 10,
-      });
-    console.log('Status: ', response.status);
-    console.log('Body: ', JSON.stringify(response.body, null, 2));
+    // const response = await request(app.getHttpServer())
+    //   .get('/pair-game-quiz/users/top')
+    //   .query({
+    //     sort: ['avgScores desc', 'winsCount asc'],
+    //     pageNumber: 1,
+    //     pageSize: 10,
+    //   });
+    const response2 = await request(app.getHttpServer()).get(
+      '/pair-game-quiz/users/top',
+    );
+    // console.log('Status: ', response.status);
+    // console.log('Body with sort: ', JSON.stringify(response.body, null, 2));
+    console.log('Body without sort: ', JSON.stringify(response2.body, null, 2));
   });
 });

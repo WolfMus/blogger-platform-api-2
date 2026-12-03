@@ -2,6 +2,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { PlayerStatistic } from '../domain/player-statistics.entity';
 import { Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
+import { QuizLeaderboardPaginationInput } from '../../dto/leaderboard.pagination.input';
+import { SortDirection } from '../../../../core/dto/pagination.request.dto';
 
 @Injectable()
 export class PlayerStatisticRepository {
@@ -9,6 +11,49 @@ export class PlayerStatisticRepository {
     @InjectRepository(PlayerStatistic)
     private statsRepo: Repository<PlayerStatistic>,
   ) {}
+
+  async findTopUsersWithPagination(
+    pagination: QuizLeaderboardPaginationInput,
+  ): Promise<void> {
+    const pageNumber = pagination.pageNumber ?? 1;
+    const pageSize = pagination.pageSize ?? 10;
+    const offset = (pageNumber - 1) * pageSize;
+    const sortBy = pagination.sort;
+
+    const queryBuilder = this.statsRepo
+      .createQueryBuilder('stats')
+      .innerJoin('stats.user', 'u')
+      .select([
+        'stats.id AS "id"',
+        'stats.sumScore AS "sumScore"',
+        'stats.avgScores AS "avgScores"',
+        'stats.gamesCount AS "gamesCount"',
+        'stats.winsCount AS "winsCount"',
+        'stats.lossesCount AS "lossesCount"',
+        'stats.drawsCount AS "drawsCount"',
+        'u.id AS "userId"',
+        'u.login AS "userLogin"',
+      ]);
+
+    sortBy.forEach((sort, index) => {
+      const sortDirection =
+        sort.direction === SortDirection.Asc ? 'ASC' : 'DESC';
+      if (index === 0) {
+        queryBuilder.orderBy(`stats.${sort.field}`, sortDirection);
+      } else {
+        queryBuilder.addOrderBy(`stats.${sort.field}`, sortDirection);
+      }
+    });
+
+    queryBuilder.skip(offset).take(pageSize);
+    const stats = await queryBuilder.getRawMany();
+    console.log('stats: ', stats);
+    console.log('total count: ', stats.length);
+
+    return;
+  }
+
+  // [field, direction], [field, direction], [field, direction]
 
   async findByUserId(userId: string): Promise<PlayerStatistic | null> {
     const statistic = await this.statsRepo.findOne({

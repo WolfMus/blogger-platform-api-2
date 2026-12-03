@@ -4,13 +4,16 @@ import {
   SortDirection,
 } from '../../../core/dto/pagination.request.dto';
 import { Type } from 'class-transformer';
-import { ParseSortParams } from '../../../core/decorators/transform/parse-sort-params';
+import {
+  ParseSortParams,
+  SortParam,
+} from '../../../core/decorators/transform/parse-sort-params';
 
-export class TopUsersPaginationInput extends PaginationInput {
+export class QuizLeaderboardPaginationInput extends PaginationInput {
   @IsOptional()
   @IsArray()
   @ParseSortParams()
-  sort: { field: string; direction: SortDirection }[];
+  sort: SortParam[] = [{ field: 'avgScores', direction: SortDirection.Desc }];
 
   @IsOptional()
   @Type(() => Number)

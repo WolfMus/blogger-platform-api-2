@@ -24,7 +24,8 @@ import { QuizGamePaginationInput } from '../types/quiz-pagination.input';
 import { QuizGamePaginatedResponseDto } from '../dto/game/game-paginated-view.dto';
 import { PlayerStatisticService } from '../player-statistic/application/player-statistic.service';
 import { PlayerStatisticResponseDto } from '../player-statistic/dto/statistic-response.dto';
-import { TopUsersPaginationInput } from '../dto/users-top.pagination.input';
+import { QuizLeaderboardPaginationInput } from '../dto/leaderboard.pagination.input';
+import { FindLeaderboardCommand } from '../application/usecases/find-leaderboard.usecase';
 
 @Controller('pair-game-quiz')
 export class PairQuizGameController {
@@ -51,9 +52,12 @@ export class PairQuizGameController {
 
   @Get('/users/top')
   // GET TOP USERS WITH PAGINATION
-  findUsersTop(@Query() pagination: TopUsersPaginationInput): any {
-    console.log('QUERY В КОНТРОЛЛЕРЕ:', pagination);
-    return pagination;
+  async findLeaderboard(
+    @Query() pagination: QuizLeaderboardPaginationInput,
+  ): Promise<void> {
+    return await this.commandBus.execute<FindLeaderboardCommand, void>(
+      new FindLeaderboardCommand(pagination),
+    );
   }
 
   @Get('/users/my-statistic')
