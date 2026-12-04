@@ -23,7 +23,7 @@ import { QuestionRepository } from './infrastructure/question/question.repositor
 import { GamePlayerAnswersRepository } from './infrastructure/player-answers/game-player.repository';
 import { SendAnswerUseCase } from './application/usecases/send-answer.usecase';
 import { PlayerStatistic } from './player-statistic/domain/player-statistics.entity';
-import { PlayerStatisticRepository } from './player-statistic/infrastructure/player-statistic.repository';
+import { PlayerStatisticRepository } from './infrastructure/player-statistic.repository';
 import { PlayerStatisticService } from './player-statistic/application/player-statistic.service';
 import { FindLeaderboardUseCase } from './application/usecases/find-leaderboard.usecase';
 

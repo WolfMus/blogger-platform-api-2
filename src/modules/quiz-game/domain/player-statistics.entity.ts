@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from '../../../user-accounts/domain/users/user.entity';
-import { CreatePlayerStatisticDomainDto } from '../dto/create-statistic.domain.dto';
+import { CreatePlayerStatisticDomainDto } from '../dto/statistic/create-statistic.domain.dto';
 
 @Entity({ name: 'playerStatistic' })
 export class PlayerStatistic {

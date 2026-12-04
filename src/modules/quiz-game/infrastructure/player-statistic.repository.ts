@@ -2,8 +2,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { PlayerStatistic } from '../domain/player-statistics.entity';
 import { Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
-import { QuizLeaderboardPaginationInput } from '../../dto/leaderboard.pagination.input';
-import { SortDirection } from '../../../../core/dto/pagination.request.dto';
+import { QuizLeaderboardPaginationInput } from '../dto/statistic/leaderboard.pagination.input';
+import { SortDirection } from '../../../core/dto/pagination.request.dto';
 
 @Injectable()
 export class PlayerStatisticRepository {

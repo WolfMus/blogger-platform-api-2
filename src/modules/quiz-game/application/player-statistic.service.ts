@@ -4,10 +4,10 @@ import {
   DomainException,
   Extension,
 } from '../../../../core/exceptions/domain-exception';
-import { PlayerStatisticResponseDto } from '../dto/statistic-response.dto';
+import { PlayerStatisticResponseDto } from '../dto/statistic/statistic-response.dto';
 import { GameQwRepository } from '../../infrastructure/game/game-query.repository';
 import { GamePlayerRoleEnum } from '../../types/player-role.enum';
-import { PlayerStatisticMapper } from '../dto/player-statistics.mapper';
+import { PlayerStatisticMapper } from '../dto/statistic/player-statistics.mapper';
 
 @Injectable()
 export class PlayerStatisticService {

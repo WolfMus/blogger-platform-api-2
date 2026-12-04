@@ -1,5 +1,5 @@
-import { PlayerStatistic } from '../domain/player-statistics.entity';
-import { PlayerStatisticResponseDto } from './statistic-response.dto';
+import { PlayerStatistic } from '../../domain/player-statistics.entity';
+import { PlayerStatisticResponseDto } from '../player-statistic/dto/statistic-response.dto';
 
 export class PlayerStatisticMapper {
   static toViewModel(stats: PlayerStatistic): PlayerStatisticResponseDto {

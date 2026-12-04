@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { QuizLeaderboardPaginationInput } from '../../dto/leaderboard.pagination.input';
-import { PlayerStatisticRepository } from '../../player-statistic/infrastructure/player-statistic.repository';
+import { QuizLeaderboardPaginationInput } from '../../dto/statistic/leaderboard.pagination.input';
+import { PlayerStatisticRepository } from '../../infrastructure/player-statistic.repository';
 
 export class FindLeaderboardCommand {
   constructor(public paginationInput: QuizLeaderboardPaginationInput) {}

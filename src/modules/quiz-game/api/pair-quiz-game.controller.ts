@@ -23,8 +23,8 @@ import { AnswerRequestDto } from '../dto/answer/answer-request.dto';
 import { QuizGamePaginationInput } from '../types/quiz-pagination.input';
 import { QuizGamePaginatedResponseDto } from '../dto/game/game-paginated-view.dto';
 import { PlayerStatisticService } from '../player-statistic/application/player-statistic.service';
-import { PlayerStatisticResponseDto } from '../player-statistic/dto/statistic-response.dto';
-import { QuizLeaderboardPaginationInput } from '../dto/leaderboard.pagination.input';
+import { PlayerStatisticResponseDto } from '../dto/statistic/statistic-response.dto';
+import { QuizLeaderboardPaginationInput } from '../dto/statistic/leaderboard.pagination.input';
 import { FindLeaderboardCommand } from '../application/usecases/find-leaderboard.usecase';
 
 @Controller('pair-game-quiz')

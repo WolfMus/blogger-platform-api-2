@@ -2,12 +2,12 @@ import { IsArray, IsInt, IsOptional, Max, Min } from 'class-validator';
 import {
   PaginationInput,
   SortDirection,
-} from '../../../core/dto/pagination.request.dto';
+} from '../../../../core/dto/pagination.request.dto';
 import { Type } from 'class-transformer';
 import {
   ParseSortParams,
   SortParam,
-} from '../../../core/decorators/transform/parse-sort-params';
+} from '../../../../core/decorators/transform/parse-sort-params';
 
 export class QuizLeaderboardPaginationInput extends PaginationInput {
   @IsOptional()
