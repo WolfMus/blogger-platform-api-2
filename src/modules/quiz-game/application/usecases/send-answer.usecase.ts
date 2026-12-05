@@ -14,7 +14,7 @@ import { GameRepository } from '../../infrastructure/game/game.repository';
 import { AnswerResponseDto } from '../../dto/answer/answer-response.dto';
 import { AnswerRequestDto } from '../../dto/answer/answer-request.dto';
 import { QuizGameService } from '../quiz-game.service';
-import { PlayerStatisticService } from '../../player-statistic/application/player-statistic.service';
+import { PlayerStatisticService } from '../player-statistic.service';
 
 export class SendAnswerCommand {
   constructor(

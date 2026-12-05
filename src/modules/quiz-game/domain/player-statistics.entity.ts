@@ -5,8 +5,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../../../user-accounts/domain/users/user.entity';
 import { CreatePlayerStatisticDomainDto } from '../dto/statistic/create-statistic.domain.dto';
+import { User } from '../../user-accounts/domain/users/user.entity';
 
 @Entity({ name: 'playerStatistic' })
 export class PlayerStatistic {

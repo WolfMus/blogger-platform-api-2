@@ -6,7 +6,7 @@ import { Comment } from '../../../blogger-platform/comments/domain/comment.entit
 import { CreateUserDomainDto } from './dto/create-user.domain.dto';
 import { randomUUID } from 'crypto';
 import { GamePlayer } from '../../../quiz-game/domain/game-players.entity';
-import { PlayerStatistic } from '../../../quiz-game/player-statistic/domain/player-statistics.entity';
+import { PlayerStatistic } from '../../../quiz-game/domain/player-statistics.entity';
 
 @Entity({ name: 'users' })
 export class User extends BaseDbEntity {

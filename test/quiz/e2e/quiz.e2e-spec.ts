@@ -64,19 +64,28 @@ describe('Quiz', () => {
       .expect(HttpStatus.NO_CONTENT);
   });
 
-  it('Pagination testing', async () => {
-    // const response = await request(app.getHttpServer())
-    //   .get('/pair-game-quiz/users/top')
-    //   .query({
-    //     sort: ['avgScores desc', 'winsCount asc'],
-    //     pageNumber: 1,
-    //     pageSize: 10,
-    //   });
-    const response2 = await request(app.getHttpServer()).get(
-      '/pair-game-quiz/users/top',
-    );
-    // console.log('Status: ', response.status);
-    // console.log('Body with sort: ', JSON.stringify(response.body, null, 2));
-    console.log('Body without sort: ', JSON.stringify(response2.body, null, 2));
+  it('Pagination test', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/pair-game-quiz/users/top')
+      .query({
+        sort: ['avgScores desc', 'winsCount asc'],
+        pageNumber: 1,
+        pageSize: 10,
+      });
+
+    console.log('Status: ', response.status);
+    console.log('Body with sort: ', JSON.stringify(response.body, null, 2));
+    console.log('=====================');
+
+    const response1 = await request(app.getHttpServer())
+      .get('/pair-game-quiz/users/top')
+      .query({
+        pageNumber: 1,
+        pageSize: 10,
+      });
+
+    console.log('Status: ', response1.status);
+    console.log('Body without sort: ', JSON.stringify(response1.body, null, 2));
+    console.log('=====================');
   });
 });

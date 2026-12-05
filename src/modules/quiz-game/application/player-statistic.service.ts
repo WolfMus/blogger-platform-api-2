@@ -1,13 +1,13 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { PlayerStatisticRepository } from '../infrastructure/player-statistic.repository';
+import { PlayerStatisticResponseDto } from '../dto/statistic/statistic-response.dto';
 import {
   DomainException,
   Extension,
-} from '../../../../core/exceptions/domain-exception';
-import { PlayerStatisticResponseDto } from '../dto/statistic/statistic-response.dto';
-import { GameQwRepository } from '../../infrastructure/game/game-query.repository';
-import { GamePlayerRoleEnum } from '../../types/player-role.enum';
-import { PlayerStatisticMapper } from '../dto/statistic/player-statistics.mapper';
+} from '../../../core/exceptions/domain-exception';
+import { GameQwRepository } from '../infrastructure/game/game-query.repository';
+import { GamePlayerRoleEnum } from '../types/player-role.enum';
+import { PlayerStatisticMapper } from '../dto/mapper/player-statistics.mapper';
 
 @Injectable()
 export class PlayerStatisticService {

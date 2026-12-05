@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { QuizLeaderboardPaginationInput } from '../dto/statistic/leaderboard.pagination.input';
 import { SortDirection } from '../../../core/dto/pagination.request.dto';
+import { PlayerStatisticMapper } from '../dto/mapper/player-statistics.mapper';
+import { LeaderboardRaw } from '../dto/statistic/leaderboard.raw';
+import { LeaderboardResponseDto } from '../dto/statistic/leaderboard.response';
 
 @Injectable()
 export class PlayerStatisticRepository {
@@ -14,7 +17,7 @@ export class PlayerStatisticRepository {
 
   async findTopUsersWithPagination(
     pagination: QuizLeaderboardPaginationInput,
-  ): Promise<void> {
+  ): Promise<{ stats: LeaderboardResponseDto[]; totalCount: number }> {
     const pageNumber = pagination.pageNumber ?? 1;
     const pageSize = pagination.pageSize ?? 10;
     const offset = (pageNumber - 1) * pageSize;
@@ -45,15 +48,15 @@ export class PlayerStatisticRepository {
       }
     });
 
-    queryBuilder.skip(offset).take(pageSize);
-    const stats = await queryBuilder.getRawMany();
-    console.log('stats: ', stats);
-    console.log('total count: ', stats.length);
+    queryBuilder.offset(offset).limit(pageSize);
+    const stats = await queryBuilder.getRawMany<LeaderboardRaw>();
+    const totalCount = await queryBuilder.getCount();
 
-    return;
+    return {
+      stats: PlayerStatisticMapper.mapToLeaderboardView(stats),
+      totalCount: totalCount,
+    };
   }
-
-  // [field, direction], [field, direction], [field, direction]
 
   async findByUserId(userId: string): Promise<PlayerStatistic | null> {
     const statistic = await this.statsRepo.findOne({

@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { QuizLeaderboardPaginationInput } from '../../dto/statistic/leaderboard.pagination.input';
 import { PlayerStatisticRepository } from '../../infrastructure/player-statistic.repository';
+import { PlayerStatisticMapper } from '../../dto/mapper/player-statistics.mapper';
 
 export class FindLeaderboardCommand {
   constructor(public paginationInput: QuizLeaderboardPaginationInput) {}
@@ -11,7 +12,12 @@ export class FindLeaderboardUseCase implements ICommandHandler<FindLeaderboardCo
   constructor(private statsQueryRepo: PlayerStatisticRepository) {}
   async execute(command: FindLeaderboardCommand): Promise<any> {
     const paginationInput = command.paginationInput;
-    await this.statsQueryRepo.findTopUsersWithPagination(paginationInput);
-    return;
+    const { stats, totalCount } =
+      await this.statsQueryRepo.findTopUsersWithPagination(paginationInput);
+    return PlayerStatisticMapper.mapToPaginatedView(
+      stats,
+      totalCount,
+      paginationInput,
+    );
   }
 }
