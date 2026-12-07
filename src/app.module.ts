@@ -12,6 +12,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { QuizGameModule } from './modules/quiz-game/quiz-game.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { QuizGameModule } from './modules/quiz-game/quiz-game.module';
         },
       ],
     }),
+    ScheduleModule.forRoot(),
     BloggerPlatformModule,
     TestingModule,
     UserAccountsModule,

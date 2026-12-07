@@ -26,6 +26,7 @@ import { PlayerStatisticRepository } from './infrastructure/player-statistic.rep
 import { FindLeaderboardUseCase } from './application/usecases/find-leaderboard.usecase';
 import { PlayerStatistic } from './domain/player-statistics.entity';
 import { PlayerStatisticService } from './application/player-statistic.service';
+import { QuizGameSheduleService } from './application/schedule/schedule.service';
 
 const questionUseCases = [
   CreateQuestionUseCase,
@@ -51,6 +52,7 @@ const pairGameUseCases = [ConnectToPairGameUseCase];
   ],
   controllers: [QuizGameController, PairQuizGameController],
   providers: [
+    QuizGameSheduleService,
     ...questionUseCases,
     ...pairGameUseCases,
     ...quizUseCases,
