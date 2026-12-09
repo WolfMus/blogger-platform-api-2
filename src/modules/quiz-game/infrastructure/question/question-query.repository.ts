@@ -10,22 +10,28 @@ import {
 import { QuestionResponseType } from '../../types/question-response.type';
 import { QuestionViewModel } from '../../dto/question/question-view-model';
 import { QuestionMapper } from '../../dto/mapper/question.mapper';
+import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { BaseRepository } from '../../../../core/db/base.repository';
 
 @Injectable()
-export class QuestionQwRepository {
+export class QuestionQwRepository extends BaseRepository<Question> {
   constructor(
     @InjectRepository(Question)
     private questionRepo: Repository<Question>,
-  ) {}
+    txHost: TransactionHost<TransactionalAdapterTypeOrm>,
+  ) {
+    super(Question, txHost, questionRepo);
+  }
 
   async findById(id: string): Promise<QuestionViewModel | null> {
-    const question = await this.questionRepo.findOne({ where: { id } });
+    const question = await this.repo.findOne({ where: { id } });
     if (!question) return null;
     return QuestionMapper.toViewModel(question);
   }
 
   async findQuestionsByIds(ids: string[]): Promise<QuestionResponseType[]> {
-    const raw = await this.questionRepo
+    const raw = await this.repo
       .createQueryBuilder('q')
       .select('q.id', 'id')
       .addSelect('q.body', 'body')
@@ -41,7 +47,7 @@ export class QuestionQwRepository {
 
   async findQuestionsForGame(): Promise<QuestionResponseType[]> {
     const limit = 5;
-    const raw = await this.questionRepo
+    const raw = await this.repo
       .createQueryBuilder('q')
       .select('q.id', 'id')
       .addSelect('q.body', 'body')
@@ -67,7 +73,7 @@ export class QuestionQwRepository {
     const pageSize = pagination.pageSize ?? 10;
     const offset = (pageNumber - 1) * pageSize;
 
-    const query = this.questionRepo
+    const query = this.repo
       .createQueryBuilder('question')
       .orderBy(`question.${sortBy}`, sortDirection)
       .skip(offset)

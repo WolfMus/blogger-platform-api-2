@@ -3,16 +3,22 @@ import { In, Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { QuizGame } from '../../domain/quiz-game.entity';
 import { QuizGameStatusesEnum } from '../../types/quiz-game-status.enum';
+import { BaseRepository } from '../../../../core/db/base.repository';
+import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
+import { TransactionHost } from '@nestjs-cls/transactional';
 
 @Injectable()
-export class GameRepository {
+export class GameRepository extends BaseRepository<QuizGame> {
   constructor(
     @InjectRepository(QuizGame)
     private gameRepo: Repository<QuizGame>,
-  ) {}
+    txHost: TransactionHost<TransactionalAdapterTypeOrm>,
+  ) {
+    super(QuizGame, txHost, gameRepo);
+  }
 
   async findById(id: string): Promise<QuizGame | null> {
-    const game = await this.gameRepo.findOne({
+    const game = await this.repo.findOne({
       where: { id },
       relations: { gamePlayer: true },
     });
@@ -21,7 +27,7 @@ export class GameRepository {
   }
 
   async findByIdWithPlayersAndAnswers(id: string): Promise<QuizGame | null> {
-    const game = await this.gameRepo.findOne({
+    const game = await this.repo.findOne({
       where: { id },
       relations: { gamePlayer: { gamePlayerAnswers: true } },
     });
@@ -32,7 +38,7 @@ export class GameRepository {
   async findCurrentGameWithPlayersAndAnswers(
     userId: string,
   ): Promise<QuizGame | null> {
-    const game = await this.gameRepo
+    const game = await this.repo
       .createQueryBuilder('game')
       .innerJoin(
         'game.gamePlayer',
@@ -46,6 +52,7 @@ export class GameRepository {
       .where('game.status != :finished', {
         finished: QuizGameStatusesEnum.Finished,
       })
+      .setLock('pessimistic_write', undefined, ['game'])
       .getOne();
 
     if (!game) return null;
@@ -53,7 +60,7 @@ export class GameRepository {
   }
 
   async findPendingGame(): Promise<QuizGame | null> {
-    const game = await this.gameRepo.findOne({
+    const game = await this.repo.findOne({
       where: {
         status: QuizGameStatusesEnum.PendingSecondPlayer,
       },
@@ -66,7 +73,7 @@ export class GameRepository {
   }
 
   async isActiveGameExist(userId: string): Promise<boolean> {
-    const game = await this.gameRepo.findOne({
+    const game = await this.repo.findOne({
       where: {
         gamePlayer: { userId: userId },
         status: In([
@@ -79,12 +86,12 @@ export class GameRepository {
   }
 
   async save(game: QuizGame): Promise<QuizGame> {
-    const saved = await this.gameRepo.save(game);
+    const saved = await this.repo.save(game);
     return saved;
   }
 
   async delete(id: string): Promise<boolean> {
-    const deleted = await this.gameRepo.delete({ id: id });
+    const deleted = await this.repo.delete({ id: id });
     return deleted.affected === 1;
   }
 }

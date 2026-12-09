@@ -15,6 +15,7 @@ import { AnswerResponseDto } from '../../dto/answer/answer-response.dto';
 import { AnswerRequestDto } from '../../dto/answer/answer-request.dto';
 import { QuizGameService } from '../quiz-game.service';
 import { PlayerStatisticService } from '../player-statistic.service';
+import { Transactional } from '@nestjs-cls/transactional';
 
 export class SendAnswerCommand {
   constructor(
@@ -36,6 +37,8 @@ export class SendAnswerUseCase implements ICommandHandler<
     private playerAnswersRepo: GamePlayerAnswersRepository,
     private playerStatisticService: PlayerStatisticService,
   ) {}
+
+  @Transactional()
   async execute(command: SendAnswerCommand): Promise<AnswerResponseDto> {
     const userId = command.userId;
     const answer = command.dto.answer;

@@ -12,7 +12,10 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { QuizGameModule } from './modules/quiz-game/quiz-game.module';
-import { ScheduleModule } from '@nestjs/schedule';
+import { ClsModule } from 'nestjs-cls';
+import { ClsPluginTransactional } from '@nestjs-cls/transactional';
+import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
+import { DataSource } from 'typeorm';
 
 @Module({
   imports: [
@@ -25,7 +28,7 @@ import { ScheduleModule } from '@nestjs/schedule';
       database: 'BloggerPlatformAPII',
       synchronize: false,
       autoLoadEntities: true,
-      logging: false,
+      logging: true,
     }),
     ConfigModule.forRoot({ isGlobal: true }),
     CqrsModule.forRoot(),
@@ -41,7 +44,18 @@ import { ScheduleModule } from '@nestjs/schedule';
         },
       ],
     }),
-    ScheduleModule.forRoot(),
+    ClsModule.forRoot({
+      global: true,
+      middleware: { mount: true },
+      plugins: [
+        new ClsPluginTransactional({
+          imports: [TypeOrmModule],
+          adapter: new TransactionalAdapterTypeOrm({
+            dataSourceToken: DataSource,
+          }),
+        }),
+      ],
+    }),
     BloggerPlatformModule,
     TestingModule,
     UserAccountsModule,
