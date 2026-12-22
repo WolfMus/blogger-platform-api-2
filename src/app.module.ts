@@ -16,6 +16,7 @@ import { ClsModule } from 'nestjs-cls';
 import { ClsPluginTransactional } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { DataSource } from 'typeorm';
+import { BullModule } from '@nestjs/bullmq';
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { DataSource } from 'typeorm';
       database: 'BloggerPlatformAPII',
       synchronize: false,
       autoLoadEntities: true,
-      logging: true,
+      logging: false,
     }),
     ConfigModule.forRoot({ isGlobal: true }),
     CqrsModule.forRoot(),
@@ -56,6 +57,14 @@ import { DataSource } from 'typeorm';
         }),
       ],
     }),
+    BullModule.forRoot({
+      connection: {
+        host: 'localhost',
+        port: 6379,
+        password: 'severe',
+      },
+    }),
+    BullModule.registerQueue({ name: 'game-finish-timeout' }),
     BloggerPlatformModule,
     TestingModule,
     UserAccountsModule,

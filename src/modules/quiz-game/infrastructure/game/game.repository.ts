@@ -27,10 +27,19 @@ export class GameRepository extends BaseRepository<QuizGame> {
   }
 
   async findByIdWithPlayersAndAnswers(id: string): Promise<QuizGame | null> {
-    const game = await this.repo.findOne({
-      where: { id },
-      relations: { gamePlayer: { gamePlayerAnswers: true } },
-    });
+    const game = await this.repo
+      .createQueryBuilder('game')
+      .innerJoinAndSelect('game.gamePlayer', 'player')
+      .innerJoinAndSelect('player.gamePlayerAnswers', 'answers')
+      .where('game.id = :id', { id })
+      .setLock('pessimistic_write', undefined, ['game', 'player', 'answers'])
+      .getOne();
+
+    // const game = await this.repo.findOne({
+    //   where: { id },
+    //   relations: { gamePlayer: { gamePlayerAnswers: true } },
+    //   lock: { mode: 'pessimistic_write' },
+    // });
     if (!game) return null;
     return game;
   }

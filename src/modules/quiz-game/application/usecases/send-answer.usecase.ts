@@ -138,7 +138,13 @@ export class SendAnswerUseCase implements ICommandHandler<
         game.id,
       );
     }
-
+    if (
+      currentAnswersCount === totalQuestions - 1 &&
+      enemyAnswersCount < totalQuestions
+    ) {
+      console.log('Очередь');
+      await this.gameService.scheduleGameFinish(game.id);
+    }
     const answerResponse: AnswerResponseDto = {
       questionId: questionId,
       answerStatus: answerStatus,

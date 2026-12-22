@@ -29,6 +29,7 @@ describe('Quiz', () => {
 
     // получаем подключение к базе данных
     connection = moduleFixture.get<Connection>(getConnectionToken());
+    console.log(connection.db);
 
     // очистка всех коллекций в тестовой базе данных
     // надо тут поменять
@@ -87,5 +88,28 @@ describe('Quiz', () => {
     console.log('Status: ', response1.status);
     console.log('Body without sort: ', JSON.stringify(response1.body, null, 2));
     console.log('=====================');
+  });
+
+  it('Finish game with queue test', async () => {
+    const user1 = {
+      login: '111',
+      password: 'qwerty',
+      email: '11@gmail.com',
+    };
+    const user2 = {
+      login: '222',
+      password: 'qwerty',
+      email: '22@gmail.com',
+    };
+    await request(app.getHttpServer())
+      .post('sa/users')
+      .auth('admin', 'qwerty')
+      .send(user1)
+      .expect(HttpStatus.OK);
+    await request(app.getHttpServer())
+      .post('sa/users')
+      .auth('admin', 'qwerty')
+      .send(user2)
+      .expect(HttpStatus.OK);
   });
 });

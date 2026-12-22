@@ -13,10 +13,6 @@ export abstract class BaseRepository<T extends ObjectLiteral> {
 
   protected get repo(): Repository<T> {
     const manager = this.txHost.tx;
-    console.log(
-      '[BaseRepo] txHost.tx =',
-      this.txHost.tx ? 'EXISTS' : 'UNDEFINED',
-    );
     return manager ? manager.getRepository(this.entity) : this.defaultRepo;
   }
 }

@@ -8,14 +8,14 @@ import {
   ConnectToPairGameUseCase,
 } from '../../../src/modules/quiz-game/application/usecases/connection.usecase';
 import { GamePlayerRepository } from '../../../src/modules/quiz-game/infrastructure/player/game-player.repository';
-import { GameRepository } from '../../../src/modules/quiz-game/infrastructure/game.repository';
-import { QuestionRepository } from '../../../src/modules/quiz-game/infrastructure/question.repository';
 import { DomainException } from '../../../src/core/exceptions/domain-exception';
 import { QuizGameMapper } from '../../../src/modules/quiz-game/dto/mapper/quiz-game.mapper';
 import { QuizGame } from '../../../src/modules/quiz-game/domain/quiz-game.entity';
 import { GamePlayer } from '../../../src/modules/quiz-game/domain/game-players.entity';
 import { GamePlayerRoleEnum } from '../../../src/modules/quiz-game/types/player-role.enum';
 import { QuizGameStatusesEnum } from '../../../src/modules/quiz-game/types/quiz-game-status.enum';
+import { QuestionRepository } from '../../../src/modules/quiz-game/infrastructure/question/question.repository';
+import { GameRepository } from '../../../src/modules/quiz-game/infrastructure/game/game.repository';
 
 describe('ConnectToPairGameUseCase', () => {
   let useCase: ConnectToPairGameUseCase;

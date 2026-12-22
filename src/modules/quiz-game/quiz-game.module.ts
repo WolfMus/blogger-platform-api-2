@@ -27,6 +27,8 @@ import { FindLeaderboardUseCase } from './application/usecases/find-leaderboard.
 import { PlayerStatistic } from './domain/player-statistics.entity';
 import { PlayerStatisticService } from './application/player-statistic.service';
 import { QuizGameSheduleService } from './application/schedule/schedule.service';
+import { GameFinishTimeOutConsumer } from './application/processors/game-finish.processor';
+import { BullModule } from '@nestjs/bullmq';
 
 const questionUseCases = [
   CreateQuestionUseCase,
@@ -48,6 +50,7 @@ const pairGameUseCases = [ConnectToPairGameUseCase];
       GamePlayerAnswers,
       PlayerStatistic,
     ]),
+    BullModule.registerQueue({ name: 'game-finish-timeout' }),
     UserAccountsModule,
   ],
   controllers: [QuizGameController, PairQuizGameController],
@@ -66,6 +69,7 @@ const pairGameUseCases = [ConnectToPairGameUseCase];
     GamePlayerAnswersRepository,
     PlayerStatisticService,
     PlayerStatisticRepository,
+    GameFinishTimeOutConsumer,
   ],
 })
 export class QuizGameModule {}

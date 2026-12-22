@@ -100,11 +100,11 @@ export class ConnectToPairGameUseCase implements ICommandHandler<ConnectToPairGa
       });
     }
 
-    console.log('====== Question Ids For Second Player ======');
-    console.log(sortedQuestions.map((q) => q.id));
-    console.log('game id: ', savedGame.id);
-    console.log('player id: ', thisPlayer.id);
-    console.log('');
+    // console.log('====== Question Ids For Second Player ======');
+    // console.log(sortedQuestions.map((q) => q.id));
+    // console.log('game id: ', savedGame.id);
+    // console.log('player id: ', thisPlayer.id);
+    // console.log('');
 
     const firstPlayer = await this.playerRepo.findByGameIdAndRole(
       savedGame.id,

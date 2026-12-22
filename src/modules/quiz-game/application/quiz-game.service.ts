@@ -14,14 +14,22 @@ import { GameRepository } from '../infrastructure/game/game.repository';
 import { GamePlayerRepository } from '../infrastructure/player/game-player.repository';
 import { QuizGamePaginationInput } from '../types/quiz-pagination.input';
 import { QuizGamePaginatedResponseDto } from '../dto/game/game-paginated-view.dto';
+import { Queue } from 'bullmq';
+import { InjectQueue } from '@nestjs/bullmq';
+import { QuestionRepository } from '../infrastructure/question/question.repository';
+import { GamePlayerAnswers } from '../domain/game-answers.entity';
+import { AnswerStatusesEnum } from '../types/answer-status.enum';
 
 @Injectable()
 export class QuizGameService {
   constructor(
     private gameRepo: GameRepository,
     private gameQueryRepo: GameQwRepository,
+    private questionRepo: QuestionRepository,
     private questionQueryRepo: QuestionQwRepository,
     private playerRepo: GamePlayerRepository,
+    @InjectQueue('game-finish-timeout')
+    private timeOutQueue: Queue,
   ) {}
 
   async findMyGames(
@@ -194,5 +202,46 @@ export class QuizGameService {
       winner.addScore();
       await this.playerRepo.save(winner);
     }
+  }
+
+  async scheduleGameFinish(gameId: string): Promise<void> {
+    await this.timeOutQueue.add(
+      'game-finish-timeout',
+      { gameId },
+      { delay: 10000 },
+    );
+    return;
+  }
+
+  async finishGameIfStillActive(gameId: string) {
+    console.log('finishGameIfStillActive QuizGameService');
+    const game = await this.gameRepo.findByIdWithPlayersAndAnswers(gameId);
+    console.log('game id: ', game!.id);
+    if (!game || game.status === QuizGameStatusesEnum.Finished) return;
+    game.changeStatus(QuizGameStatusesEnum.Finished);
+    const lastPlayer = game.gamePlayer.find(
+      (p) => p.gamePlayerAnswers.length < 5,
+    );
+    console.log('last player login', lastPlayer?.user.login);
+
+    const lastPlayerAnswersCount = lastPlayer!.gamePlayerAnswers.length;
+    console.log('answers count: ', lastPlayerAnswersCount);
+    const lastPlayerNotAnsweredCount = 5 - lastPlayerAnswersCount;
+    console.log('not answered: ', lastPlayerNotAnsweredCount);
+    const questionIdsNotAnswered = game.questionIds!.slice(
+      -lastPlayerNotAnsweredCount,
+    );
+    console.log('question ids: ', questionIdsNotAnswered);
+    const lastPlayerIncorrectAnswers: GamePlayerAnswers[] = [];
+    for (const questionId of questionIdsNotAnswered) {
+      const lastPlayerIncorrectAnswer = GamePlayerAnswers.createInstance(
+        lastPlayer!.id,
+        questionId,
+        AnswerStatusesEnum.Incorrect,
+      );
+      lastPlayerIncorrectAnswers.push(lastPlayerIncorrectAnswer);
+    }
+
+    console.log('incorrect answers: ', lastPlayerIncorrectAnswers);
   }
 }
