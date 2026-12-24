@@ -30,16 +30,11 @@ export class GameRepository extends BaseRepository<QuizGame> {
     const game = await this.repo
       .createQueryBuilder('game')
       .innerJoinAndSelect('game.gamePlayer', 'player')
-      .innerJoinAndSelect('player.gamePlayerAnswers', 'answers')
+      .leftJoinAndSelect('player.gamePlayerAnswers', 'answers')
       .where('game.id = :id', { id })
-      .setLock('pessimistic_write', undefined, ['game', 'player', 'answers'])
+      .setLock('pessimistic_write', undefined, ['game', 'player'])
       .getOne();
 
-    // const game = await this.repo.findOne({
-    //   where: { id },
-    //   relations: { gamePlayer: { gamePlayerAnswers: true } },
-    //   lock: { mode: 'pessimistic_write' },
-    // });
     if (!game) return null;
     return game;
   }

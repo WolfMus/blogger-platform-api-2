@@ -19,6 +19,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { QuestionRepository } from '../infrastructure/question/question.repository';
 import { GamePlayerAnswers } from '../domain/game-answers.entity';
 import { AnswerStatusesEnum } from '../types/answer-status.enum';
+import { Transactional } from '@nestjs-cls/transactional';
 
 @Injectable()
 export class QuizGameService {
@@ -213,16 +214,18 @@ export class QuizGameService {
     return;
   }
 
+  @Transactional()
   async finishGameIfStillActive(gameId: string) {
     console.log('finishGameIfStillActive QuizGameService');
     const game = await this.gameRepo.findByIdWithPlayersAndAnswers(gameId);
     console.log('game id: ', game!.id);
+    console.log(game);
     if (!game || game.status === QuizGameStatusesEnum.Finished) return;
     game.changeStatus(QuizGameStatusesEnum.Finished);
     const lastPlayer = game.gamePlayer.find(
       (p) => p.gamePlayerAnswers.length < 5,
     );
-    console.log('last player login', lastPlayer?.user.login);
+    // console.log('last player login', lastPlayer!.user.login);
 
     const lastPlayerAnswersCount = lastPlayer!.gamePlayerAnswers.length;
     console.log('answers count: ', lastPlayerAnswersCount);
