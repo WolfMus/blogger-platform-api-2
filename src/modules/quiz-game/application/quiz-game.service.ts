@@ -16,19 +16,21 @@ import { QuizGamePaginationInput } from '../types/quiz-pagination.input';
 import { QuizGamePaginatedResponseDto } from '../dto/game/game-paginated-view.dto';
 import { Queue } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
-import { QuestionRepository } from '../infrastructure/question/question.repository';
 import { GamePlayerAnswers } from '../domain/game-answers.entity';
 import { AnswerStatusesEnum } from '../types/answer-status.enum';
 import { Transactional } from '@nestjs-cls/transactional';
+import { GamePlayerAnswersRepository } from '../infrastructure/player-answers/game-player.repository';
+import { PlayerStatisticService } from './player-statistic.service';
 
 @Injectable()
 export class QuizGameService {
   constructor(
     private gameRepo: GameRepository,
     private gameQueryRepo: GameQwRepository,
-    private questionRepo: QuestionRepository,
     private questionQueryRepo: QuestionQwRepository,
     private playerRepo: GamePlayerRepository,
+    private playerAnswersRepo: GamePlayerAnswersRepository,
+    private playerStatisticsService: PlayerStatisticService,
     @InjectQueue('game-finish-timeout')
     private timeOutQueue: Queue,
   ) {}
@@ -215,26 +217,30 @@ export class QuizGameService {
   }
 
   @Transactional()
-  async finishGameIfStillActive(gameId: string) {
-    console.log('finishGameIfStillActive QuizGameService');
+  async finishGameIfStillActive(gameId: string): Promise<void> {
+    // Находим игру
     const game = await this.gameRepo.findByIdWithPlayersAndAnswers(gameId);
-    console.log('game id: ', game!.id);
-    console.log(game);
+
+    // Если закончилась -- возврат
     if (!game || game.status === QuizGameStatusesEnum.Finished) return;
+
+    // Замена статуса
     game.changeStatus(QuizGameStatusesEnum.Finished);
+
+    // Оставшийся игрок
     const lastPlayer = game.gamePlayer.find(
       (p) => p.gamePlayerAnswers.length < 5,
     );
-    // console.log('last player login', lastPlayer!.user.login);
 
-    const lastPlayerAnswersCount = lastPlayer!.gamePlayerAnswers.length;
-    console.log('answers count: ', lastPlayerAnswersCount);
-    const lastPlayerNotAnsweredCount = 5 - lastPlayerAnswersCount;
-    console.log('not answered: ', lastPlayerNotAnsweredCount);
+    // Количество неотвеченных вопросов
+    const lastPlayerNotAnsweredCount = 5 - lastPlayer!.gamePlayerAnswers.length;
+
+    // Id вопросов
     const questionIdsNotAnswered = game.questionIds!.slice(
       -lastPlayerNotAnsweredCount,
     );
-    console.log('question ids: ', questionIdsNotAnswered);
+
+    // Массив неправильных ответов
     const lastPlayerIncorrectAnswers: GamePlayerAnswers[] = [];
     for (const questionId of questionIdsNotAnswered) {
       const lastPlayerIncorrectAnswer = GamePlayerAnswers.createInstance(
@@ -245,6 +251,14 @@ export class QuizGameService {
       lastPlayerIncorrectAnswers.push(lastPlayerIncorrectAnswer);
     }
 
-    console.log('incorrect answers: ', lastPlayerIncorrectAnswers);
+    // Сохраняем ответы, игру
+    await this.playerAnswersRepo.saveArray(lastPlayerIncorrectAnswers);
+    await this.gameRepo.save(game);
+
+    // Итоги игры
+    await this.awardBonusForFirstCompletion(gameId);
+    await this.playerStatisticsService.updateStatisticAfterGameFinished(gameId);
+
+    return;
   }
 }
