@@ -9,8 +9,6 @@ export class GameFinishTimeOutConsumer extends WorkerHost {
   }
   async process(job: Job<{ gameId: string }>): Promise<any> {
     const gameId = job.data.gameId;
-    console.log('game finishing consumer');
-    console.log('job: ', gameId);
     await this.gameService.finishGameIfStillActive(gameId);
   }
 }
