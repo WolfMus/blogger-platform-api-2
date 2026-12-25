@@ -60,11 +60,11 @@ export class ConnectToPairGameUseCase implements ICommandHandler<ConnectToPairGa
       const savedPlayer = await this.playerRepo.save(player);
       const playerChange = await this.playerRepo.findById(savedPlayer.id);
 
-      console.log('====== Question Ids For First Player ======');
-      console.log(questionsIds);
-      console.log('game id: ', savedGame.id);
-      console.log('player id: ', player.id);
-      console.log('');
+      // console.log('====== Question Ids For First Player ======');
+      // console.log(questionsIds);
+      // console.log('game id: ', savedGame.id);
+      // console.log('player id: ', player.id);
+      // console.log('');
 
       return QuizGameMapper.toMapViewForFirstPlayer(savedGame, playerChange!);
     }
