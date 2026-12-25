@@ -38,7 +38,12 @@ describe('Quiz', () => {
         await connection.db?.collection(collection.name).deleteMany({});
       }
     }
+  });
+  afterAll(async () => {
+    await app.close();
+  });
 
+  it('sa/quiz/questions/:id (PUT) should update question by id', async () => {
     const createdQuestion = await request(app.getHttpServer())
       .post('/sa/quiz/questions')
       .auth('admin', 'qwerty')
@@ -47,12 +52,7 @@ describe('Quiz', () => {
         correctAnswers: ['1', '2', '4'],
       });
     createdQuestionId = (createdQuestion.body as QuestionViewModel).id;
-  });
-  afterAll(async () => {
-    await app.close();
-  });
 
-  it('sa/quiz/questions/:id (PUT) should update question by id', async () => {
     const dto = {
       body: 'What is 3 + 3?',
       correctAnswers: ['1', '2', '3'],
@@ -65,7 +65,7 @@ describe('Quiz', () => {
   });
 
   it('Pagination test', async () => {
-    const response = await request(app.getHttpServer())
+    await request(app.getHttpServer())
       .get('/pair-game-quiz/users/top')
       .query({
         sort: ['avgScores desc', 'winsCount asc'],
@@ -73,20 +73,10 @@ describe('Quiz', () => {
         pageSize: 10,
       });
 
-    console.log('Status: ', response.status);
-    console.log('Body with sort: ', JSON.stringify(response.body, null, 2));
-    console.log('=====================');
-
-    const response1 = await request(app.getHttpServer())
-      .get('/pair-game-quiz/users/top')
-      .query({
-        pageNumber: 1,
-        pageSize: 10,
-      });
-
-    console.log('Status: ', response1.status);
-    console.log('Body without sort: ', JSON.stringify(response1.body, null, 2));
-    console.log('=====================');
+    await request(app.getHttpServer()).get('/pair-game-quiz/users/top').query({
+      pageNumber: 1,
+      pageSize: 10,
+    });
   });
 
   it('Finish game with queue test', async () => {
@@ -105,12 +95,12 @@ describe('Quiz', () => {
     //   .post('/sa/users')
     //   .auth('admin', 'qwerty')
     //   .send(user1)
-    //   .expect(HttpStatus.OK);
+    //   .expect(HttpStatus.CREATED);
     // await request(app.getHttpServer())
     //   .post('/sa/users')
     //   .auth('admin', 'qwerty')
     //   .send(user2)
-    //   .expect(HttpStatus.OK);
+    //   .expect(HttpStatus.CREATED);
     const firstUserLogin = {
       loginOrEmail: '111',
       password: 'qwerty',
@@ -148,7 +138,7 @@ describe('Quiz', () => {
       await request(app.getHttpServer())
         .post('/pair-game-quiz/pairs/my-current/answers')
         .set('Authorization', `Bearer ${firstUserAccessToken}`)
-        .send({ answer: 'Correct Answer' })
+        .send({ answer: 'correct answer' })
         .expect(HttpStatus.OK);
     }
 
@@ -160,7 +150,7 @@ describe('Quiz', () => {
       await request(app.getHttpServer())
         .post('/pair-game-quiz/pairs/my-current/answers')
         .set('Authorization', `Bearer ${secondUserAccessToken}`)
-        .send({ answer: 'Correct Answer' })
+        .send({ answer: 'correct answer' })
         .expect(HttpStatus.OK);
     }
 
@@ -169,8 +159,8 @@ describe('Quiz', () => {
         request(app.getHttpServer())
           .post('/pair-game-quiz/pairs/my-current/answers')
           .set('Authorization', `Bearer ${secondUserAccessToken}`)
-          .send({ answer: 'Correct Answer' })
-          .expect(HttpStatus.OK)
+          .send({ answer: 'correct answer' })
+          .expect(HttpStatus.FORBIDDEN)
           .then(() => resolve())
           .catch((err: unknown) =>
             reject(err instanceof Error ? err : new Error(String(err))),
