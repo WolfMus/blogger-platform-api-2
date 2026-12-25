@@ -62,9 +62,9 @@ export class PlayerStatisticService {
       firstPlayer.score,
     );
 
-    console.log('Отладка статистики');
-    console.log('First player score: ', firstPlayer.score);
-    console.log('Second player score: ', secondPlayer.score);
+    // console.log('Отладка статистики');
+    // console.log('First player score: ', firstPlayer.score);
+    // console.log('Second player score: ', secondPlayer.score);
 
     await this.playerStatisticRepo.incrementStats(
       firstPlayer.userId,
