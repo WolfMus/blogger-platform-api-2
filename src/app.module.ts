@@ -1,5 +1,5 @@
 import { ConfigModule } from '@nestjs/config';
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { BloggerPlatformModule } from './modules/blogger-platform/blogger-platform.module';
 import { TestingModule } from './testing/testing.module';
@@ -17,6 +17,7 @@ import { ClsPluginTransactional } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { DataSource } from 'typeorm';
 import { BullModule } from '@nestjs/bullmq';
+import { LoggerMiddleware } from './core/middleware/logger.midleware';
 
 @Module({
   imports: [
@@ -82,4 +83,8 @@ import { BullModule } from '@nestjs/bullmq';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes('*');
+  }
+}
