@@ -33,6 +33,11 @@ export class GamePlayerAnswersRepository extends BaseRepository<GamePlayerAnswer
     return saved;
   }
 
+  async saveArray(answers: GamePlayerAnswers[]): Promise<GamePlayerAnswers[]> {
+    const saved = await this.repo.save(answers);
+    return saved;
+  }
+
   async delete(id: string): Promise<boolean> {
     const deleted = await this.repo.delete({ id: id });
     return deleted.affected === 1;
